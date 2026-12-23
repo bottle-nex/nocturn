@@ -24,8 +24,11 @@ export default function LandingFooter(): JSX.Element {
                     <main className="rounded-3xl bg-dark-base pt-14 pb-0 overflow-hidden">
                         <div className="flex flex-col lg:flex-row gap-12 lg:gap-8 px-10 md:px-14">
                             <section className="lg:w-[38%] flex flex-col gap-5">
-                                <AppLogo withText textColor="text-light-base dark:text-light-base" />
-                                <p className="text-sm leading-relaxed text-light-base/50 max-w-sm">
+                                <AppLogo
+                                    withText
+                                    textColor="text-light-base dark:text-light-base"
+                                />
+                                <p className="text-[15px] leading-7 text-light-alpha/65 max-w-md">
                                     Nocturn is a live quiz platform where knowledge pays off.
                                     Compete in real-time multiplayer quizzes, collaborate on quiz
                                     creation, and win prizes from blockchain-powered prize pools.
@@ -34,16 +37,16 @@ export default function LandingFooter(): JSX.Element {
 
                             <section className="lg:w-[62%] grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-6">
                                 {Object.entries(footerLinks).map(([heading, links]) => (
-                                    <div key={heading} className="flex flex-col gap-3.5">
-                                        <h4 className="text-sm font-semibold text-light-base">
+                                    <div key={heading} className="flex flex-col gap-4">
+                                        <h4 className="text-[15px] font-semibold tracking-tight text-light-alpha">
                                             {heading}
                                         </h4>
-                                        <ul className="flex flex-col gap-2.5">
+                                        <ul className="flex flex-col gap-3">
                                             {links.map((link) => (
                                                 <li key={link}>
                                                     <a
                                                         href="#"
-                                                        className="text-sm text-light-alpha/45 hover:text-light-base transition-colors duration-200"
+                                                        className="text-[15px] leading-6 text-light-alpha/65 underline-offset-4 decoration-light-alpha/40 hover:text-light-base hover:underline focus-visible:text-light-base focus-visible:underline transition-colors duration-200 outline-none"
                                                     >
                                                         {link}
                                                     </a>
@@ -55,7 +58,7 @@ export default function LandingFooter(): JSX.Element {
                             </section>
                         </div>
 
-                        <div className="flex items-center gap-5 mt-16 mb-8 px-10 md:px-14">
+                        <div className="flex items-center gap-6 mt-16 mb-8 px-10 md:px-14">
                             {socialIcons.map(({ icon: Icon, label, link }) => (
                                 <a
                                     key={label}
@@ -63,7 +66,7 @@ export default function LandingFooter(): JSX.Element {
                                     rel={'noreferrer'}
                                     aria-label={label}
                                     target="_blank"
-                                    className="text-light-alpha/40 hover:text-light-base transition-colors duration-200"
+                                    className="text-light-alpha/60 hover:text-light-base focus-visible:text-light-base transition-colors duration-200 outline-none"
                                 >
                                     <Icon className="w-5 h-5" />
                                 </a>
