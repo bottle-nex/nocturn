@@ -70,11 +70,6 @@ export default async function getQuestionResults(req: Request, res: Response) {
         return;
     } catch (error) {
         console.error('Failed to fetch question results: ', error);
-        res.status(500).json({
-            success: false,
-            message: 'failed to fetch question results',
-            value: 'INTERNAL_SERVER_ERROR',
-        });
         ResponseWriter.system_error(res);
         return;
     }
