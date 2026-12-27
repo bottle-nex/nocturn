@@ -4,30 +4,62 @@ import ResponseWriter from '../../class/response_writer';
 
 export default async function getQuestionResults(req: Request, res: Response) {
     try {
-        const { quizId, questionId } = req.body;
+        const user = req.user;
+        if (!user) {
+            ResponseWriter.not_authorized(res);
+            return;
+        }
 
-        if (!quizId || !questionId) {
+        const { quizId, questionId } = req.body ?? {};
+
+        if (
+            typeof quizId !== 'string' ||
+            typeof questionId !== 'string' ||
+            !quizId ||
+            !questionId
+        ) {
             ResponseWriter.invalid_data(res, 'Incomplete request data');
             return;
         }
 
         const data = await prisma.$transaction(async (tx) => {
+            // Only the host may read the answer here. Players get results over the socket.
+            const quiz = await tx.quiz.findUnique({
+                where: {
+                    id: quizId,
+                    hostId: user.id,
+                },
+                select: {
+                    id: true,
+                },
+            });
+
+            if (!quiz) {
+                return null;
+            }
+
+            // The question must belong to this quiz, not just exist.
+            const question = await tx.question.findUnique({
+                where: {
+                    id: questionId,
+                    quizId: quizId,
+                },
+                select: {
+                    correctAnswer: true,
+                    explanation: true,
+                },
+            });
+
+            if (!question) {
+                return null;
+            }
+
             const startTime = await tx.gameSession.findUnique({
                 where: {
                     quizId: quizId,
                 },
                 select: {
                     phaseStartTime: true,
-                },
-            });
-
-            const question = await tx.question.findUnique({
-                where: {
-                    id: questionId,
-                },
-                select: {
-                    correctAnswer: true,
-                    explanation: true,
                 },
             });
 
@@ -59,12 +91,17 @@ export default async function getQuestionResults(req: Request, res: Response) {
             return {
                 scores: scores,
                 responses: responses,
-                correctAnswer: question?.correctAnswer,
-                explanation: question?.explanation,
+                correctAnswer: question.correctAnswer,
+                explanation: question.explanation,
                 screen: ParticipantScreen.QUESTION_RESULTS,
                 startTime: startTime,
             };
         });
+
+        if (!data) {
+            ResponseWriter.not_found(res, 'Question not found');
+            return;
+        }
 
         ResponseWriter.success(res, data, 'Fetched question results successfully', 200);
         return;
