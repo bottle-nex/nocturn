@@ -46,7 +46,6 @@ export default async function getAllQuizController(req: Request, res: Response) 
             orderBy: {
                 createdAt: 'desc',
             },
-            take: 20,
         });
 
         if (!quizzes || quizzes.length === 0) {
