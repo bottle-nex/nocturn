@@ -1,6 +1,6 @@
 'use client';
 import { useUserSessionStore } from '@/store/user/useUserSessionStore';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import QuizActions from '@/lib/backend/home/quiz-actions';
 import { useAllQuizsStore } from '@/store/user/useAllQuizsStore';
 import moment from 'moment';
@@ -9,11 +9,36 @@ import MyQuizzesGridView from './MyQuizzesGridView';
 import MyQuizzesListView from './MyQuizzesListView';
 import CanvasSkeletonCard from '@/components/skeletons/CanvasSkeleton';
 import NoContent from '../ui/NoContent';
+import { QuizType } from '@nocturn/types';
 
 export enum Layouts {
     GRID = 'GRID',
     LIST = 'LIST',
 }
+
+export enum SortOption {
+    NEWEST = 'NEWEST',
+    OLDEST = 'OLDEST',
+    NAME = 'NAME',
+}
+
+function compareNewest(a: QuizType, b: QuizType) {
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+}
+
+function compareName(a: QuizType, b: QuizType) {
+    const byName = (a.title ?? '').trim().localeCompare((b.title ?? '').trim(), undefined, {
+        sensitivity: 'base',
+        numeric: true,
+    });
+    return byName || compareNewest(a, b);
+}
+
+const SORT_COMPARATORS: Record<SortOption, (a: QuizType, b: QuizType) => number> = {
+    [SortOption.NEWEST]: compareNewest,
+    [SortOption.OLDEST]: (a, b) => compareNewest(b, a),
+    [SortOption.NAME]: compareName,
+};
 
 export default function MyQuizzesPanel() {
     const { session } = useUserSessionStore();
@@ -23,6 +48,7 @@ export default function MyQuizzesPanel() {
     const selectionMode = selectedQuizIds.size > 0;
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [activeLayoutTab, setActiveLayoutTab] = useState<Layouts>(Layouts.GRID);
+    const [sortOption, setSortOption] = useState<SortOption>(SortOption.NEWEST);
     const [bulkDeleting, setBulkDeleting] = useState<boolean>(false);
 
     useEffect(() => {
@@ -41,8 +67,12 @@ export default function MyQuizzesPanel() {
         get_quiz_data();
     }, [session?.user.token, setAllQuizs]);
 
-    const filteredQuizzes = quizs.filter((q) =>
-        q.title?.toLowerCase().includes(searchQuery.toLowerCase()),
+    const filteredQuizzes = useMemo(
+        () =>
+            quizs
+                .filter((q) => q.title?.toLowerCase().includes(searchQuery.toLowerCase()))
+                .sort(SORT_COMPARATORS[sortOption]),
+        [quizs, searchQuery, sortOption],
     );
 
     function toggleQuizSelection(quizId: string) {
@@ -110,6 +140,8 @@ export default function MyQuizzesPanel() {
                 isAllSelected={isAllSelected}
                 activeLayoutTab={activeLayoutTab}
                 onLayoutChange={setActiveLayoutTab}
+                sortOption={sortOption}
+                onSortChange={setSortOption}
             />
 
             <div
