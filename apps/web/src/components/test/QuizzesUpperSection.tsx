@@ -3,13 +3,14 @@ import { cn } from '@/lib/utils';
 import { Input } from '../ui/input';
 import { PiMagnifyingGlass, PiTrashSimple } from 'react-icons/pi';
 import { Button } from '../ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { FiPlus } from 'react-icons/fi';
 import { TbLayoutGridFilled } from 'react-icons/tb';
 import { FaAlignJustify } from 'react-icons/fa6';
 import { RiCircleLine, RiRecordCircleLine } from 'react-icons/ri';
 import { useUserSessionStore } from '@/store/user/useUserSessionStore';
 import { useRouter } from 'next/navigation';
-import { Layouts } from './MyQuizzesPanel';
+import { Layouts, SortOption } from './MyQuizzesPanel';
 import BackendActions from '@/lib/backend/new/quiz-backend-actions';
 import { useNewQuizStore } from '@/store/new-quiz/useNewQuizStore';
 import { toast } from '@/lib/toast';
@@ -28,6 +29,8 @@ interface QuizzesUpperSectionData {
     isAllSelected?: boolean;
     activeLayoutTab?: Layouts;
     onLayoutChange?: (layout: Layouts) => void;
+    sortOption?: SortOption;
+    onSortChange?: (sort: SortOption) => void;
     isBulkDeleting?: boolean;
 }
 
@@ -39,6 +42,8 @@ export default function QuizzesUpperSection({
     selectedQuizes,
     activeLayoutTab,
     onLayoutChange,
+    sortOption,
+    onSortChange,
     onDeleteSelected,
     onCancelSelection,
     onToggleSelectAll,
@@ -155,6 +160,26 @@ export default function QuizzesUpperSection({
                                 )}
                             />
                         </Button>
+
+                        {onSortChange && (
+                            <Select
+                                value={sortOption}
+                                onValueChange={(value) => onSortChange(value as SortOption)}
+                                disabled={actionsDisabled}
+                            >
+                                <SelectTrigger
+                                    aria-label="Sort quizzes"
+                                    className="ml-2 h-7 w-32 rounded-sm border-transparent bg-indigo-600/5 px-2.5 py-0 text-dark-base shadow-none hover:bg-indigo-600/20 dark:text-light-base"
+                                >
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value={SortOption.NEWEST}>Newest</SelectItem>
+                                    <SelectItem value={SortOption.OLDEST}>Oldest</SelectItem>
+                                    <SelectItem value={SortOption.NAME}>Name A–Z</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        )}
 
                         {(selectedQuizes ?? 0) > 0 && (
                             <div
