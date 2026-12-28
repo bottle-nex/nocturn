@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { Input } from '../ui/input';
 import { PiMagnifyingGlass, PiTrashSimple } from 'react-icons/pi';
 import { Button } from '../ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { FiPlus } from 'react-icons/fi';
 import { TbLayoutGridFilled } from 'react-icons/tb';
 import { FaAlignJustify } from 'react-icons/fa6';
@@ -17,6 +18,18 @@ import { useState } from 'react';
 import { Loader } from 'lucide-react';
 import { QuizType } from '@nocturn/types';
 
+export enum QuizSort {
+    NEWEST = 'NEWEST',
+    OLDEST = 'OLDEST',
+    NAME = 'NAME',
+}
+
+const SORT_OPTIONS = [
+    { value: QuizSort.NEWEST, label: 'Newest' },
+    { value: QuizSort.OLDEST, label: 'Oldest' },
+    { value: QuizSort.NAME, label: 'Name A–Z' },
+];
+
 interface QuizzesUpperSectionData {
     searchQuery: string;
     setSearchQuery: (val: string) => void;
@@ -29,6 +42,8 @@ interface QuizzesUpperSectionData {
     activeLayoutTab?: Layouts;
     onLayoutChange?: (layout: Layouts) => void;
     isBulkDeleting?: boolean;
+    sortBy?: QuizSort;
+    onSortChange?: (sort: QuizSort) => void;
 }
 
 export default function QuizzesUpperSection({
@@ -43,6 +58,8 @@ export default function QuizzesUpperSection({
     onCancelSelection,
     onToggleSelectAll,
     isBulkDeleting,
+    sortBy,
+    onSortChange,
 }: QuizzesUpperSectionData) {
     const router = useRouter();
     const { session } = useUserSessionStore();
@@ -155,6 +172,28 @@ export default function QuizzesUpperSection({
                                 )}
                             />
                         </Button>
+
+                        {onSortChange && (
+                            <Select
+                                value={sortBy}
+                                onValueChange={(value) => onSortChange(value as QuizSort)}
+                                disabled={actionsDisabled}
+                            >
+                                <SelectTrigger
+                                    aria-label="Sort quizzes"
+                                    className="ml-2 h-7 w-28 px-2 py-0 rounded-sm shadow-none text-xs cursor-pointer border-transparent bg-indigo-600/5 hover:bg-indigo-600/20 text-indigo-900 dark:text-light-base"
+                                >
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {SORT_OPTIONS.map(({ value, label }) => (
+                                        <SelectItem key={value} value={value} className="text-xs">
+                                            {label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
 
                         {(selectedQuizes ?? 0) > 0 && (
                             <div

@@ -34,17 +34,16 @@ export default function MyQuizzesListView({
     const { session } = useUserSessionStore();
     const { updateQuiz } = useAllQuizsStore();
     const [editingTitle, setEditingTitle] = useState<boolean>(false);
-    const [originalTitle, setOriginalTitle] = useState<string>('');
+    const [draftTitle, setDraftTitle] = useState<string>('');
     const [quizAction, setQuizAction] = useState<LoadingAction>(null);
 
     const isLocked = bulkDeleting || quizAction !== null;
-    const titleLength = quiz.title?.length ?? 0;
-    const isTitleEmpty = !quiz.title?.trim();
-    const isTitleOverLimit = titleLength > TITLE_MAX_LENGTH;
+    const isTitleEmpty = !draftTitle.trim();
+    const isTitleOverLimit = draftTitle.length > TITLE_MAX_LENGTH;
     const isTitleInvalid = isTitleEmpty || isTitleOverLimit;
 
     function handleStartEditing() {
-        setOriginalTitle(quiz.title ?? '');
+        setDraftTitle(quiz.title ?? '');
     }
 
     function handleClick() {
@@ -57,18 +56,19 @@ export default function MyQuizzesListView({
         if (isLocked) return;
         e.stopPropagation();
         if (e.target.value.length > 60) return;
-        updateQuiz(quiz.id, { title: e.target.value });
+        setDraftTitle(e.target.value);
     }
 
     async function handleSaveTitle() {
         if (isLocked || isTitleInvalid) return;
         if (!session?.user.token) return;
+        const title = draftTitle.trim();
         setEditingTitle(false);
-        await QuizActions.change_quiz_title(session.user.token, quiz.id, quiz.title.trim());
+        updateQuiz(quiz.id, { title });
+        await QuizActions.change_quiz_title(session.user.token, quiz.id, title);
     }
 
     function handleCancelEditing() {
-        updateQuiz(quiz.id, { title: originalTitle });
         setEditingTitle(false);
     }
 
@@ -110,7 +110,7 @@ export default function MyQuizzesListView({
                         <div onClick={(e) => e.stopPropagation()}>
                             <input
                                 aria-label="Edit quiz title"
-                                value={quiz.title}
+                                value={draftTitle}
                                 onChange={handleEditTitle}
                                 onBlur={handleSaveTitle}
                                 onKeyDown={(e) => {
