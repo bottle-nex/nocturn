@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import QuizActions from '@/lib/backend/home/quiz-actions';
 import { useAllQuizsStore } from '@/store/user/useAllQuizsStore';
 import moment from 'moment';
-import QuizzesUpperSection from './QuizzesUpperSection';
+import QuizzesUpperSection, { type QuizSort } from './QuizzesUpperSection';
 import MyQuizzesGridView from './MyQuizzesGridView';
 import MyQuizzesListView from './MyQuizzesListView';
 import CanvasSkeletonCard from '@/components/skeletons/CanvasSkeleton';
@@ -22,6 +22,7 @@ export default function MyQuizzesPanel() {
     const [selectedQuizIds, setSelectedQuizIds] = useState<Set<string>>(new Set());
     const selectionMode = selectedQuizIds.size > 0;
     const [searchQuery, setSearchQuery] = useState<string>('');
+    const [sortOrder, setSortOrder] = useState<QuizSort>('newest');
     const [activeLayoutTab, setActiveLayoutTab] = useState<Layouts>(Layouts.GRID);
     const [bulkDeleting, setBulkDeleting] = useState<boolean>(false);
 
@@ -41,9 +42,16 @@ export default function MyQuizzesPanel() {
         get_quiz_data();
     }, [session?.user.token, setAllQuizs]);
 
-    const filteredQuizzes = quizs.filter((q) =>
-        q.title?.toLowerCase().includes(searchQuery.toLowerCase()),
-    );
+    const filteredQuizzes = quizs
+        .filter((q) => q.title?.toLowerCase().includes(searchQuery.toLowerCase()))
+        .sort((a, b) => {
+            if (sortOrder === 'name') {
+                return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
+            }
+            const dateDifference =
+                new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+            return sortOrder === 'oldest' ? dateDifference : -dateDifference;
+        });
 
     function toggleQuizSelection(quizId: string) {
         if (bulkDeleting) return;
@@ -110,6 +118,8 @@ export default function MyQuizzesPanel() {
                 isAllSelected={isAllSelected}
                 activeLayoutTab={activeLayoutTab}
                 onLayoutChange={setActiveLayoutTab}
+                sortOrder={sortOrder}
+                onSortChange={setSortOrder}
             />
 
             <div
