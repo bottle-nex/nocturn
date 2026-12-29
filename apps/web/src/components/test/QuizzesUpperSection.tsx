@@ -16,6 +16,9 @@ import { toast } from '@/lib/toast';
 import { useState } from 'react';
 import { Loader } from 'lucide-react';
 import { QuizType } from '@nocturn/types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+
+export type QuizSort = 'newest' | 'oldest' | 'name';
 
 interface QuizzesUpperSectionData {
     searchQuery: string;
@@ -29,6 +32,8 @@ interface QuizzesUpperSectionData {
     activeLayoutTab?: Layouts;
     onLayoutChange?: (layout: Layouts) => void;
     isBulkDeleting?: boolean;
+    sortOrder?: QuizSort;
+    onSortChange?: (sort: QuizSort) => void;
 }
 
 export default function QuizzesUpperSection({
@@ -43,6 +48,8 @@ export default function QuizzesUpperSection({
     onCancelSelection,
     onToggleSelectAll,
     isBulkDeleting,
+    sortOrder,
+    onSortChange,
 }: QuizzesUpperSectionData) {
     const router = useRouter();
     const { session } = useUserSessionStore();
@@ -155,6 +162,26 @@ export default function QuizzesUpperSection({
                                 )}
                             />
                         </Button>
+
+                        {onSortChange && (
+                            <Select
+                                value={sortOrder}
+                                onValueChange={(value) => onSortChange(value as QuizSort)}
+                                disabled={actionsDisabled}
+                            >
+                                <SelectTrigger
+                                    aria-label="Sort quizzes"
+                                    className="ml-3 h-8 w-36 border-neutral-300 dark:border-neutral-700 text-dark-base dark:text-light-base"
+                                >
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="newest">Newest</SelectItem>
+                                    <SelectItem value="oldest">Oldest</SelectItem>
+                                    <SelectItem value="name">Name A–Z</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        )}
 
                         {(selectedQuizes ?? 0) > 0 && (
                             <div
