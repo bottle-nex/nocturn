@@ -14,11 +14,9 @@ export default async function createQuizController(req: Request, res: Response) 
     const sample = getRandomSampleQuiz();
     const templates = Object.values(TemplateEnum);
     const randomTemplate = templates[Math.floor(Math.random() * templates.length)];
-    console.log('randomTemplate', randomTemplate);
 
     try {
         const template = await prisma.template.findFirst({ where: { name: randomTemplate } });
-        console.log('template found is : ', template);
         if (!template) {
             ResponseWriter.system_error(res);
             return;
@@ -62,8 +60,6 @@ export default async function createQuizController(req: Request, res: Response) 
                 questions: true,
             },
         });
-
-        console.log('quiz created is : ', quiz);
 
         ResponseWriter.created(res, quiz);
         return;
