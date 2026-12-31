@@ -142,3 +142,31 @@ This file is for internal use by the dev team. Keep it open while working.
 <a href="https://github.com/celestium-x/triangulum-x/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=celestium-x/triangulum-x&max=400&columns=20" />
 </a>
+
+## Troubleshooting
+
+### A port is busy
+
+If you see `EADDRINUSE` or `port is already allocated`, check which process is using the port (replace `3000` with the affected port):
+
+```bash
+lsof -i :3000
+```
+
+Stop the identified program if you no longer need it. For Docker containers, use `docker ps` to find the container and `docker stop <container>` to stop it.
+
+### Docker is not running
+
+If you see `Cannot connect to the Docker daemon`, open Docker Desktop and wait until it is ready. Then start the local services from the project root:
+
+```bash
+docker compose up -d
+```
+
+### A package is missing
+
+If you see a missing-package or `Cannot find module` error, run this again from the project root, then retry the command that failed:
+
+```bash
+pnpm install
+```
